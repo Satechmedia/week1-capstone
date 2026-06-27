@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinWallet — Secure Wallet</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💳</text></svg>" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">💳 FinWallet</div>
+    <div id="userBadge" class="user-badge hidden">
+      <span id="badgeName"></span>
+      <button id="logoutBtn" class="btn btn-ghost btn-sm">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- AUTH VIEW -->
+    <section id="authView" class="card auth-card">
+      <div class="tabs">
+        <button class="tab active" data-tab="login">Login</button>
+        <button class="tab" data-tab="register">Register</button>
+      </div>
+
+      <form id="loginForm" class="form">
+        <h2>Welcome back</h2>
+        <label>Email<input type="email" name="email" required placeholder="you@example.com" /></label>
+        <label>Password<input type="password" name="password" required placeholder="••••••••" /></label>
+        <button class="btn btn-primary" type="submit">Login</button>
+      </form>
+
+      <form id="registerForm" class="form hidden">
+        <h2>Create your wallet</h2>
+        <label>Full name<input name="fullName" required placeholder="Ada Lovelace" /></label>
+        <label>Email<input type="email" name="email" required placeholder="you@example.com" /></label>
+        <label>Password
+          <input type="password" name="password" required placeholder="Min 8 chars, upper, lower, digit" />
+        </label>
+        <label>BVN (11 digits)<input name="bvn" required pattern="\d{11}" placeholder="22200011122" /></label>
+        <label>Transaction PIN (4 digits)<input name="pin" required pattern="\d{4}" placeholder="1234" /></label>
+        <button class="btn btn-primary" type="submit">Register</button>
+      </form>
+    </section>
+
+    <!-- DASHBOARD VIEW -->
+    <section id="dashView" class="dashboard hidden">
+      <div class="grid">
+        <!-- Wallet card -->
+        <div class="card wallet-card">
+          <div class="wallet-top">
+            <span class="muted">Available balance</span>
+            <span id="kycPill" class="pill pill-warn">KYC pending</span>
+          </div>
+          <div class="balance"><span id="balance">₦0.00</span></div>
+          <div class="wallet-meta">
+            <div><span class="muted">Account No</span><strong id="accountNo">—</strong></div>
+            <div><span class="muted">Daily debit limit</span><strong id="debitLimit">—</strong></div>
+            <div><span class="muted">Daily credit limit</span><strong id="creditLimit">—</strong></div>
+          </div>
+        </div>
+
+        <!-- KYC card -->
+        <div id="kycCard" class="card">
+          <h3>Complete KYC</h3>
+          <p class="muted">Verify your BVN to unlock funding, transfers and withdrawals.</p>
+          <form id="kycForm" class="form">
+            <label>BVN<input name="bvn" required pattern="\d{11}" placeholder="Enter your 11-digit BVN" /></label>
+            <button class="btn btn-primary" type="submit">Verify KYC</button>
+          </form>
+        </div>
+
+        <!-- Actions -->
+        <div class="card">
+          <h3>Fund wallet</h3>
+          <form id="fundForm" class="form">
+            <label>Amount<input type="number" name="amount" min="1" step="0.01" required placeholder="5000" /></label>
+            <label>Description<input name="description" placeholder="Top up" /></label>
+            <button class="btn btn-success" type="submit">Fund</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Transfer</h3>
+          <form id="transferForm" class="form">
+            <label>Recipient account no<input name="recipientAccountNo" required pattern="\d{10}" placeholder="10 digits" /></label>
+            <label>Amount<input type="number" name="amount" min="1" step="0.01" required placeholder="1000" /></label>
+            <label>PIN<input type="password" name="pin" required pattern="\d{4}" placeholder="••••" /></label>
+            <label>Description<input name="description" placeholder="For lunch" /></label>
+            <button class="btn btn-primary" type="submit">Send</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Withdraw to bank</h3>
+          <form id="withdrawForm" class="form">
+            <label>Amount<input type="number" name="amount" min="1" step="0.01" required placeholder="2000" /></label>
+            <label>Bank code<input name="bankCode" required placeholder="058" /></label>
+            <label>Account number<input name="accountNumber" required pattern="\d{10}" placeholder="10 digits" /></label>
+            <label>Account name<input name="accountName" required placeholder="John Doe" /></label>
+            <label>PIN<input type="password" name="pin" required pattern="\d{4}" placeholder="••••" /></label>
+            <button class="btn btn-warning" type="submit">Withdraw</button>
+          </form>
+        </div>
+
+        <!-- Transactions -->
+        <div class="card transactions-card">
+          <div class="tx-head">
+            <h3>Transactions</h3>
+            <button id="refreshTx" class="btn btn-ghost btn-sm">Refresh</button>
+          </div>
+          <div id="txList" class="tx-list"><p class="muted">No transactions yet.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
