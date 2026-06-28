@@ -22,6 +22,26 @@ function money(n) {
   return '₦' + Number(n).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+let lastBalance = 0;
+/** Smoothly count the balance up/down to its new value. */
+function animateMoney(el, target) {
+  if (!el) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start = lastBalance;
+  const end = Number(target) || 0;
+  lastBalance = end;
+  if (reduce || start === end) { el.textContent = money(end); return; }
+  const duration = 700;
+  const t0 = performance.now();
+  function tick(now) {
+    const p = Math.min(1, (now - t0) / duration);
+    const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
+    el.textContent = money(start + (end - start) * eased);
+    if (p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
 async function api(path, { method = 'GET', body, auth = false } = {}) {
   const headers = { 'Content-Type': 'application/json' };
   if (auth && store.access) headers.Authorization = `Bearer ${store.access}`;
@@ -190,18 +210,20 @@ async function loadDashboard() {
     const { user, wallet } = res.data;
     showDash();
     $('#badgeName').textContent = user.fullName;
-    $('#balance').textContent = money(wallet.balance);
+    const avatar = $('#avatar');
+    if (avatar) avatar.textContent = (user.fullName || '?').trim().charAt(0).toUpperCase();
+    animateMoney($('#balance'), wallet.balance);
     $('#accountNo').textContent = user.accountNo;
     $('#debitLimit').textContent = money(wallet.debitLimit);
     $('#creditLimit').textContent = money(wallet.creditLimit);
 
     const pill = $('#kycPill');
     if (user.isKYCValidated) {
-      pill.textContent = 'KYC verified';
+      pill.textContent = '● KYC verified';
       pill.className = 'pill pill-ok';
       $('#kycCard').classList.add('hidden');
     } else {
-      pill.textContent = 'KYC pending';
+      pill.textContent = '● KYC pending';
       pill.className = 'pill pill-warn';
       $('#kycCard').classList.remove('hidden');
     }
@@ -223,14 +245,21 @@ async function loadTransactions() {
       list.innerHTML = '<p class="muted">No transactions yet.</p>';
       return;
     }
-    list.innerHTML = items.map((t) => {
+    const icons = {
+      FUNDING: '💰', WITHDRAWAL: '🏦', TRANSFER_IN: '⬇️', TRANSFER_OUT: '⬆️',
+    };
+    list.innerHTML = items.map((t, i) => {
       const credit = t.direction === 'CREDIT';
       const sign = credit ? '+' : '-';
       const date = new Date(t.createdAt).toLocaleString();
-      return `<div class="tx">
+      const icon = icons[t.type] || (credit ? '⬇️' : '⬆️');
+      return `<div class="tx" style="animation-delay:${i * 0.04}s">
         <div class="tx-left">
-          <span class="tx-type">${t.type.replace(/_/g, ' ')}</span>
-          <span class="tx-desc">${t.description || ''} · ${date}</span>
+          <span class="tx-icon ${credit ? 'credit' : 'debit'}">${icon}</span>
+          <span class="tx-text">
+            <span class="tx-type">${t.type.replace(/_/g, ' ')}</span>
+            <span class="tx-desc">${t.description || '—'} · ${date}</span>
+          </span>
         </div>
         <span class="tx-amt ${credit ? 'credit' : 'debit'}">${sign}${money(t.amount)}</span>
       </div>`;

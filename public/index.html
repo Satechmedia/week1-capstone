@@ -8,9 +8,22 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💳</text></svg>" />
 </head>
 <body>
+  <!-- Animated aurora background -->
+  <div class="aurora" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <span class="orb orb-4"></span>
+    <div class="grid-overlay"></div>
+  </div>
+
   <header class="topbar">
-    <div class="brand">💳 FinWallet</div>
+    <div class="brand">
+      <span class="brand-mark">◆</span>
+      <span class="brand-text">FinWallet</span>
+    </div>
     <div id="userBadge" class="user-badge hidden">
+      <span class="avatar" id="avatar">A</span>
       <span id="badgeName"></span>
       <button id="logoutBtn" class="btn btn-ghost btn-sm">Logout</button>
     </div>
@@ -18,97 +31,121 @@
 
   <main class="container">
     <!-- AUTH VIEW -->
-    <section id="authView" class="card auth-card">
-      <div class="tabs">
-        <button class="tab active" data-tab="login">Login</button>
-        <button class="tab" data-tab="register">Register</button>
+    <section id="authView" class="auth-wrap">
+      <div class="auth-hero reveal">
+        <div class="hero-pill">⚡ Secure · KYC-compliant · AES-256</div>
+        <h1 class="hero-title">Banking that feels<br /><span class="grad-text">effortless &amp; epic.</span></h1>
+        <p class="hero-sub">
+          Move money in seconds. Fund your wallet, send to anyone, and withdraw to
+          your bank — all wrapped in bank-grade encryption.
+        </p>
+        <ul class="hero-feats">
+          <li><span class="feat-ico">🔐</span> AES-256 encrypted, KYC-verified accounts</li>
+          <li><span class="feat-ico">⚡</span> Instant intra-wallet transfers</li>
+          <li><span class="feat-ico">🛡️</span> PIN-protected debits &amp; smart limits</li>
+        </ul>
       </div>
 
-      <form id="loginForm" class="form">
-        <h2>Welcome back</h2>
-        <label>Email<input type="email" name="email" required placeholder="you@example.com" /></label>
-        <label>Password<input type="password" name="password" required placeholder="••••••••" /></label>
-        <button class="btn btn-primary" type="submit">Login</button>
-      </form>
+      <div class="card auth-card reveal reveal-2">
+        <div class="tabs">
+          <button class="tab active" data-tab="login">Login</button>
+          <button class="tab" data-tab="register">Register</button>
+          <span class="tab-glow"></span>
+        </div>
 
-      <form id="registerForm" class="form hidden">
-        <h2>Create your wallet</h2>
-        <label>Full name<input name="fullName" required placeholder="Ada Lovelace" /></label>
-        <label>Email<input type="email" name="email" required placeholder="you@example.com" /></label>
-        <label>Password
-          <input type="password" name="password" required placeholder="Min 8 chars, upper, lower, digit" />
-        </label>
-        <label>BVN (11 digits)<input name="bvn" required pattern="\d{11}" placeholder="22200011122" /></label>
-        <label>Transaction PIN (4 digits)<input name="pin" required pattern="\d{4}" placeholder="1234" /></label>
-        <button class="btn btn-primary" type="submit">Register</button>
-      </form>
+        <form id="loginForm" class="form">
+          <h2>Welcome back 👋</h2>
+          <label>Email<input type="email" name="email" required placeholder="you@example.com" /></label>
+          <label>Password<input type="password" name="password" required placeholder="••••••••" /></label>
+          <button class="btn btn-primary btn-glow" type="submit">Login →</button>
+        </form>
+
+        <form id="registerForm" class="form hidden">
+          <h2>Create your wallet ✨</h2>
+          <label>Full name<input name="fullName" required placeholder="Ada Lovelace" /></label>
+          <label>Email<input type="email" name="email" required placeholder="you@example.com" /></label>
+          <label>Password
+            <input type="password" name="password" required placeholder="Min 8 chars, upper, lower, digit" />
+          </label>
+          <div class="row-2">
+            <label>BVN (11 digits)<input name="bvn" required pattern="\d{11}" placeholder="22200011122" /></label>
+            <label>PIN (4 digits)<input name="pin" required pattern="\d{4}" placeholder="1234" /></label>
+          </div>
+          <button class="btn btn-primary btn-glow" type="submit">Create account →</button>
+        </form>
+      </div>
     </section>
 
     <!-- DASHBOARD VIEW -->
     <section id="dashView" class="dashboard hidden">
       <div class="grid">
-        <!-- Wallet card -->
-        <div class="card wallet-card">
+        <!-- Premium wallet card -->
+        <div class="card wallet-card reveal">
+          <div class="card-shine" aria-hidden="true"></div>
           <div class="wallet-top">
-            <span class="muted">Available balance</span>
-            <span id="kycPill" class="pill pill-warn">KYC pending</span>
+            <div class="chip" aria-hidden="true"></div>
+            <span id="kycPill" class="pill pill-warn">● KYC pending</span>
           </div>
+          <span class="muted wallet-label">Available balance</span>
           <div class="balance"><span id="balance">₦0.00</span></div>
           <div class="wallet-meta">
             <div><span class="muted">Account No</span><strong id="accountNo">—</strong></div>
             <div><span class="muted">Daily debit limit</span><strong id="debitLimit">—</strong></div>
             <div><span class="muted">Daily credit limit</span><strong id="creditLimit">—</strong></div>
           </div>
+          <div class="wallet-brand">FinWallet</div>
         </div>
 
         <!-- KYC card -->
-        <div id="kycCard" class="card">
-          <h3>Complete KYC</h3>
+        <div id="kycCard" class="card glass reveal reveal-2">
+          <h3><span class="ico">🪪</span> Complete KYC</h3>
           <p class="muted">Verify your BVN to unlock funding, transfers and withdrawals.</p>
           <form id="kycForm" class="form">
             <label>BVN<input name="bvn" required pattern="\d{11}" placeholder="Enter your 11-digit BVN" /></label>
-            <button class="btn btn-primary" type="submit">Verify KYC</button>
+            <button class="btn btn-primary btn-glow" type="submit">Verify KYC</button>
           </form>
         </div>
 
         <!-- Actions -->
-        <div class="card">
-          <h3>Fund wallet</h3>
+        <div class="card glass reveal reveal-2">
+          <h3><span class="ico">💰</span> Fund wallet</h3>
           <form id="fundForm" class="form">
             <label>Amount<input type="number" name="amount" min="1" step="0.01" required placeholder="5000" /></label>
             <label>Description<input name="description" placeholder="Top up" /></label>
-            <button class="btn btn-success" type="submit">Fund</button>
+            <button class="btn btn-success btn-glow" type="submit">Fund</button>
           </form>
         </div>
 
-        <div class="card">
-          <h3>Transfer</h3>
+        <div class="card glass reveal reveal-3">
+          <h3><span class="ico">🔁</span> Transfer</h3>
           <form id="transferForm" class="form">
             <label>Recipient account no<input name="recipientAccountNo" required pattern="\d{10}" placeholder="10 digits" /></label>
             <label>Amount<input type="number" name="amount" min="1" step="0.01" required placeholder="1000" /></label>
             <label>PIN<input type="password" name="pin" required pattern="\d{4}" placeholder="••••" /></label>
             <label>Description<input name="description" placeholder="For lunch" /></label>
-            <button class="btn btn-primary" type="submit">Send</button>
+            <button class="btn btn-primary btn-glow" type="submit">Send</button>
           </form>
         </div>
 
-        <div class="card">
-          <h3>Withdraw to bank</h3>
+        <div class="card glass reveal reveal-3">
+          <h3><span class="ico">🏦</span> Withdraw to bank</h3>
           <form id="withdrawForm" class="form">
             <label>Amount<input type="number" name="amount" min="1" step="0.01" required placeholder="2000" /></label>
-            <label>Bank code<input name="bankCode" required placeholder="058" /></label>
+            <div class="row-2">
+              <label>Bank code<input name="bankCode" required placeholder="058" /></label>
+              <label>PIN<input type="password" name="pin" required pattern="\d{4}" placeholder="••••" /></label>
+            </div>
             <label>Account number<input name="accountNumber" required pattern="\d{10}" placeholder="10 digits" /></label>
             <label>Account name<input name="accountName" required placeholder="John Doe" /></label>
-            <label>PIN<input type="password" name="pin" required pattern="\d{4}" placeholder="••••" /></label>
-            <button class="btn btn-warning" type="submit">Withdraw</button>
+            <button class="btn btn-warning btn-glow" type="submit">Withdraw</button>
           </form>
         </div>
 
         <!-- Transactions -->
-        <div class="card transactions-card">
+        <div class="card glass transactions-card reveal reveal-4">
           <div class="tx-head">
-            <h3>Transactions</h3>
-            <button id="refreshTx" class="btn btn-ghost btn-sm">Refresh</button>
+            <h3><span class="ico">🧾</span> Transactions</h3>
+            <button id="refreshTx" class="btn btn-ghost btn-sm">⟳ Refresh</button>
           </div>
           <div id="txList" class="tx-list"><p class="muted">No transactions yet.</p></div>
         </div>
